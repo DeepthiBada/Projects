@@ -1,0 +1,29 @@
+# Java and Maven
+**/target/
+*.class
+*.jar
+
+# Logs
+*.log
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+
+# Secrets
+.env
+.env.*
+!.env.example
