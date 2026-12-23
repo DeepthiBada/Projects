@@ -1,0 +1,21 @@
+[Unit]
+Description=LawsonGL Spring Boot Application
+After=network.target
+
+[Service]
+Type=simple
+User=lawsongl
+Group=lawsongl
+WorkingDirectory=/opt/lawsongl
+
+ExecStart=/usr/bin/java -jar /opt/lawsongl/lawsongl-app.jar
+
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
