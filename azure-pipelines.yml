@@ -1,0 +1,56 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    clean: true
+
+  # Configure Java 21
+  - task: JavaToolInstaller@0
+    displayName: 'Set up Java 21'
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+
+  # Build and test Spring Boot application
+  - script: |
+      java -version
+      mvn -version
+      mvn -B -f application/pom.xml clean package
+    displayName: 'Build and test LawsonGL'
+
+  # Create CodeDeploy deployment bundle
+  - script: |
+      set -e
+
+      BUNDLE_DIR="$(Build.ArtifactStagingDirectory)/lawsongl-deployment"
+
+      mkdir -p "$BUNDLE_DIR/artifacts"
+      mkdir -p "$BUNDLE_DIR/scripts"
+      mkdir -p "$BUNDLE_DIR/systemd"
+
+      cp deployment/appspec.yml "$BUNDLE_DIR/"
+      cp deployment/scripts/*.sh "$BUNDLE_DIR/scripts/"
+      cp deployment/systemd/lawsongl.service "$BUNDLE_DIR/systemd/"
+
+      cp application/target/lawsongl-app-0.0.1-SNAPSHOT.jar \
+        "$BUNDLE_DIR/artifacts/lawsongl-app.jar"
+
+      cd "$BUNDLE_DIR"
+
+      zip -r "$(Build.ArtifactStagingDirectory)/lawsongl-deployment-bundle.zip" \
+        appspec.yml artifacts scripts systemd
+    displayName: 'Package CodeDeploy bundle'
+
+  # Publish deployment ZIP
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish deployment artifact'
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/lawsongl-deployment-bundle.zip'
+      artifact: 'lawsongl-deployment-bundle'
+      publishLocation: 'pipeline'
